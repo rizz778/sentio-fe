@@ -71,7 +71,7 @@ export default function ServerWarmupScreen({
                   <span>API Gateway & AI Core</span>
                 </div>
                 <div className="text-xs text-gray-500">
-                  WebSocket & Gemini Live (FastAPI)
+                  Real-Time Voice & AI Core
                 </div>
               </div>
             </div>

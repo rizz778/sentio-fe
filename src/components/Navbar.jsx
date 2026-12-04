@@ -58,7 +58,7 @@ const Navbar = () => {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm md:text-base font-medium px-4 py-2 rounded-full transition-all duration-200 ${
+    `text-xs md:text-sm font-medium px-3 py-1 md:px-3.5 md:py-1.5 rounded-full whitespace-nowrap transition-all duration-200 ${
       isActive
         ? "bg-white text-[#f64a8a] shadow-sm font-semibold"
         : "text-white hover:bg-white/20 hover:text-white"
@@ -66,9 +66,9 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-[#ff9bbd] via-[#f782ab] to-[#f46698] shadow-md backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-12 md:h-14 flex items-center justify-between">
         {/* Left: User Profile Icon */}
-        <div className="flex items-center min-w-[60px]" ref={dropdownRef}>
+        <div className="flex items-center min-w-[44px]" ref={dropdownRef}>
           {isAuthenticated ? (
             <div className="relative">
               <button
@@ -80,18 +80,18 @@ const Navbar = () => {
                   <img
                     src={getOptimizedImageUrl(userProfile.profilePicture.url, 300)}
                     alt="profile"
-                    className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm"
+                    className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border-2 border-white shadow-sm"
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = '';
                       e.target.className = "hidden";
-                      e.target.parentNode.innerHTML = `<div class="w-10 h-10 rounded-full bg-white text-[#f64a8a] font-bold flex items-center justify-center shadow-sm border-2 border-white">
+                      e.target.parentNode.innerHTML = `<div class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white text-[#f64a8a] font-bold flex items-center justify-center shadow-sm border-2 border-white">
                         ${userProfile?.name ? userProfile.name.charAt(0).toUpperCase() : 'U'}
                       </div>`;
                     }}
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-white text-[#f64a8a] font-bold flex items-center justify-center shadow-sm border-2 border-white">
+                  <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white text-[#f64a8a] font-bold flex items-center justify-center shadow-sm border-2 border-white">
                     {userProfile && userProfile.name ? userProfile.name.charAt(0).toUpperCase() : 'U'}
                   </div>
                 )}
@@ -168,19 +168,19 @@ const Navbar = () => {
         </nav>
 
         {/* Right: Sentio Logo */}
-        <div className="flex items-center justify-end min-w-[60px]">
+        <div className="flex items-center justify-end min-w-[44px]">
           <NavLink to="/" className="flex items-center gap-2 group">
             <img
               src={logo6}
               alt="Sentio Logo"
-              className="h-11 w-auto object-contain rounded-lg shadow-xs group-hover:scale-105 transition-transform"
+              className="h-8 md:h-10 w-auto object-contain rounded-lg shadow-xs group-hover:scale-105 transition-transform"
             />
           </NavLink>
         </div>
       </div>
 
       {/* Mobile Nav Drawer Row */}
-      <div className="md:hidden flex overflow-x-auto px-3 py-2 gap-2 border-t border-white/20 no-scrollbar">
+      <div className="md:hidden h-9 flex items-center overflow-x-auto px-2.5 gap-1.5 border-t border-white/20 no-scrollbar">
         <NavLink to="/" className={navLinkClass}>
           Home
         </NavLink>

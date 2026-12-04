@@ -152,7 +152,7 @@ const GeminiAudioChatModal = ({
       title={
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: isMobile ? 15 : 17 }}>
           <span style={{ fontSize: 18 }}>🎙️</span>
-          <span>Gemini Live Voice Call</span>
+          <span>Live Voice Call</span>
           {isRecording && (
             <span
               style={{
@@ -188,7 +188,7 @@ const GeminiAudioChatModal = ({
       <div style={{ textAlign: "center", padding: isMobile ? "8px 4px" : "16px 12px" }}>
         <p style={{ margin: "0 0 10px 0", color: "#666", fontSize: isMobile ? 13 : 14 }}>
           {isRecording
-            ? "Live bidirectional audio active. Speak naturally; Gemini responds in real-time."
+            ? "Live bidirectional audio active. Speak naturally; Sentio AI responds in real-time."
             : "Tap below to connect your microphone and speak in real-time."}
         </p>
 
@@ -268,7 +268,7 @@ const GeminiAudioChatModal = ({
             )}
             {outputTranscript && (
               <div>
-                <b style={{ color: "#f64a8a" }}>Gemini:</b>{" "}
+                <b style={{ color: "#f64a8a" }}>Sentio AI:</b>{" "}
                 <span style={{ color: "#334155" }}>{outputTranscript}</span>
               </div>
             )}

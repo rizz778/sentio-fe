@@ -152,7 +152,7 @@ const ChatPage = () => {
   // ==========================================================================
   return (
     <>
-      <Layout style={{ height: isMobile ? "calc(100dvh - 128px)" : "calc(100dvh - 80px)", minHeight: isMobile ? "calc(100vh - 128px)" : "calc(100vh - 80px)", overflow: "hidden", position: "relative" }}>
+      <Layout style={{ height: isMobile ? "calc(100dvh - 85px)" : "calc(100dvh - 56px)", overflow: "hidden", position: "relative" }}>
         {/* Mobile backdrop when sidebar is open */}
         {isMobile && !collapsed && (
           <div
@@ -175,7 +175,7 @@ const ChatPage = () => {
           collapsedWidth={isMobile ? 0 : 65}
           onCollapse={(val) => setCollapsed(val)}
           style={{
-            height: isMobile ? "calc(100dvh - 128px)" : "calc(100dvh - 80px)",
+            height: "100%",
             background: "#f9a8d4",
             overflow: "hidden",
             boxShadow: isMobile && !collapsed ? "4px 0 20px rgba(0,0,0,0.25)" : "2px 0 8px rgba(0,0,0,0.05)",
@@ -329,10 +329,10 @@ const ChatPage = () => {
         </Sider>
 
         {/* Main chat content */}
-        <Layout style={{ height: isMobile ? "calc(100dvh - 128px)" : "calc(100dvh - 80px)", background: "#fff", overflow: "hidden" }}>
+        <Layout style={{ height: "100%", background: "#fff", overflow: "hidden" }}>
           <Content
             style={{
-              padding: isMobile ? "8px 10px" : "16px 20px",
+              padding: isMobile ? "6px 8px 6px 8px" : "14px 20px",
               display: "flex",
               flexDirection: "column",
               height: "100%",
@@ -481,79 +481,17 @@ const ChatPage = () => {
               <div ref={messagesEndRef} />
             </motion.div>
 
-            {/* Prominent Live Voice Call CTA Banner on Mobile */}
-            {isMobile && (
-              <div
-                onClick={() => setIsAudioModalVisible(true)}
-                role="button"
-                tabIndex={0}
-                style={{
-                  flexShrink: 0,
-                  margin: "0 0 8px 0",
-                  padding: "9px 12px",
-                  background: "linear-gradient(135deg, #007AFF 0%, #7928CA 60%, #f64a8a 100%)",
-                  borderRadius: "14px",
-                  color: "#fff",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  boxShadow: "0 3px 12px rgba(0, 122, 255, 0.28)",
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <div
-                    style={{
-                      width: "32px",
-                      height: "32px",
-                      borderRadius: "50%",
-                      backgroundColor: "rgba(255, 255, 255, 0.25)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "16px",
-                      backdropFilter: "blur(4px)",
-                    }}
-                  >
-                    🎙️
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: "13px", lineHeight: 1.2 }}>
-                      Start Live Voice Call
-                    </div>
-                    <div style={{ fontSize: "10.5px", opacity: 0.9, marginTop: "1px" }}>
-                      Talk naturally with Gemini AI in real-time
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    backgroundColor: "rgba(255, 255, 255, 0.2)",
-                    padding: "4px 9px",
-                    borderRadius: "20px",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                  }}
-                >
-                  <span style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "#4ade80", display: "inline-block" }} />
-                  <span>Tap to Call</span>
-                </div>
-              </div>
-            )}
-
-            {/* Input bar: sticky/fixed to bottom */}
+            {/* Input bar: sticky at bottom with zero extra gap */}
             <div
               style={{
                 flexShrink: 0,
+                position: "sticky",
+                bottom: 0,
+                zIndex: 20,
                 display: "flex",
                 gap: isMobile ? "6px" : "10px",
                 alignItems: "center",
-                padding: isMobile ? "8px 10px" : "12px 16px",
+                padding: isMobile ? "6px 8px" : "10px 14px",
                 background: "#fafafa",
                 border: "1px solid #f0f0f0",
                 borderRadius: "12px",

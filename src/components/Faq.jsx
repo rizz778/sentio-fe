@@ -26,7 +26,7 @@ const { Panel } = Collapse;
   {
     id: 3,
     question: "Which AI models power Sentio?",
-    answer: "Sentio uses a hybrid of a Retrieval-Augmented Generation (RAG) model and Gemini LLM to provide empathetic and context-aware responses."
+    answer: "Sentio uses a hybrid Retrieval-Augmented Generation (RAG) and advanced conversational AI architecture to provide empathetic and context-aware responses."
   },
   {
     id: 4,
