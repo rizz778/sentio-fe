@@ -26,10 +26,16 @@ export const useChatSessions = () => {
   const [loading, setLoading] = useState(false);
   const messageIdRef = useRef(1);
   const chatSessionsRef = useRef([]);
+  const activeSessionRef = useRef(activeSession);
+  const skipNextFetchSessionRef = useRef(null);
 
   useEffect(() => {
     chatSessionsRef.current = chatSessions;
   }, [chatSessions]);
+
+  useEffect(() => {
+    activeSessionRef.current = activeSession;
+  }, [activeSession]);
 
   // ── Sessions ────────────────────────────────────────────────────────────────
 
@@ -50,6 +56,7 @@ export const useChatSessions = () => {
       } else {
         const newSession = await createSessionApi("Chat 1");
         setChatSessions([newSession]);
+        skipNextFetchSessionRef.current = newSession._id;
         setActiveSession(newSession._id);
         localStorage.setItem("activeSession", newSession._id);
       }
@@ -89,6 +96,9 @@ export const useChatSessions = () => {
       setChatSessions((prev) => [newSession, ...(prev || [])]);
 
       if (newId) {
+        // Skip the follow-up fetchMessages() in useEffect so it cannot overwrite
+        // an early kickoff_greeting arriving over /ws/live with an empty [] list.
+        skipNextFetchSessionRef.current = newId;
         setActiveSession(newId);
         localStorage.setItem("activeSession", newId);
       }
@@ -113,9 +123,13 @@ export const useChatSessions = () => {
     try {
       setLoading(true);
       const formatted = await fetchSessionMessages(sessionId);
-      setMessages(formatted);
-      setAudioConversationHistory(formatted);
-      messageIdRef.current = formatted.length + 1;
+      // Guard against stale responses after switching sessions or overwriting a live greeting
+      if (activeSessionRef.current !== sessionId) return;
+      setMessages((prev) => (formatted.length === 0 && prev.length > 0 ? prev : formatted));
+      setAudioConversationHistory((prev) => (formatted.length === 0 && prev.length > 0 ? prev : formatted));
+      if (formatted.length > 0) {
+        messageIdRef.current = formatted.length + 1;
+      }
     } catch (err) {
       console.error("[useChatSessions] fetchMessages error:", err);
       setMessages([]);
@@ -151,6 +165,10 @@ export const useChatSessions = () => {
   useEffect(() => {
     if (activeSession) {
       localStorage.setItem("activeSession", activeSession);
+      if (skipNextFetchSessionRef.current === activeSession) {
+        skipNextFetchSessionRef.current = null;
+        return;
+      }
       fetchMessages(activeSession);
     }
   }, [activeSession, fetchMessages]);

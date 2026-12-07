@@ -181,12 +181,16 @@ export const useGeminiChat = ({
   const { send, isConnected } = useWebSocket(wsUrl, {
     enabled: Boolean(enabled && wsUrl),
     onOpen: () => {
+      messageCommittedRef.current = false;
+      currentResponseRef.current = "";
+      setCurrentResponse("");
       // Prompt session init
       send({ type: "ping" });
     },
     onMessage: handleMessage,
     onClose: () => {
       if (typingWatchdogRef.current) clearTimeout(typingWatchdogRef.current);
+      messageCommittedRef.current = false;
       setHasActiveSession(false);
       setIsTyping(false);
       setCurrentResponse("");
