@@ -16,6 +16,7 @@ import { getToken, getUser, logout as clearAuthStorage } from "../utils/auth";
  * @param {string} token
  * @returns {boolean} true if the token is expired or unreadable
  */
+
 function isTokenExpired(token) {
   if (!token || typeof token !== "string") return true;
   try {
@@ -66,16 +67,22 @@ export const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => getValidToken());
   const [user, setUser] = useState(() => (getValidToken() ? getUser() : null));
+  const [needsProfileSetup, setNeedsProfileSetup] = useState(
+    () => Boolean(getValidToken()) && localStorage.getItem("needsProfileSetup") === "true"
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   // Synchronise state across browser tabs and on direct storage changes
   useEffect(() => {
     const handleStorageChange = (e) => {
-      if (e.key === "token" || e.key === "user") {
+      if (e.key === "token" || e.key === "user" || e.key === "needsProfileSetup") {
         const currentToken = getValidToken();
         setToken(currentToken);
         setUser(currentToken ? getUser() : null);
+        setNeedsProfileSetup(
+          Boolean(currentToken) && localStorage.getItem("needsProfileSetup") === "true"
+        );
       }
     };
     window.addEventListener("storage", handleStorageChange);
@@ -94,6 +101,18 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem("activeSession", authData.user.initialSessionId);
       }
     }
+    const isNew = Boolean(authData?.isNewUser ?? authData?.user?.isNewUser);
+    if (isNew) {
+      localStorage.setItem("needsProfileSetup", "true");
+    } else {
+      localStorage.removeItem("needsProfileSetup");
+    }
+    setNeedsProfileSetup(isNew);
+  }, []);
+
+  const clearProfileSetup = useCallback(() => {
+    localStorage.removeItem("needsProfileSetup");
+    setNeedsProfileSetup(false);
   }, []);
 
   const signInWithGoogle = useCallback(
@@ -118,8 +137,10 @@ export const AuthProvider = ({ children }) => {
     clearAuthStorage();
     // Clear all Sentio session data so the next user starts clean
     localStorage.removeItem("activeSession");
+    localStorage.removeItem("needsProfileSetup");
     setToken(null);
     setUser(null);
+    setNeedsProfileSetup(false);
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -140,11 +161,13 @@ export const AuthProvider = ({ children }) => {
     token,
     user,
     isAuthenticated: Boolean(token),
+    needsProfileSetup,
     loading,
     error,
     signInWithGoogle,
     signOut,
     refreshUser,
+    clearProfileSetup,
   };
 
   return React.createElement(AuthContext.Provider, { value }, children);
@@ -159,11 +182,13 @@ export const useAuth = () => {
       token,
       user: token ? getUser() : null,
       isAuthenticated: Boolean(token),
+      needsProfileSetup: false,
       loading: false,
       error: null,
-      signInWithGoogle: async () => {},
-      signOut: () => {},
-      refreshUser: async () => {},
+      signInWithGoogle: async () => { },
+      signOut: () => { },
+      refreshUser: async () => { },
+      clearProfileSetup: () => { },
     };
   }
   return context;

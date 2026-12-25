@@ -8,18 +8,22 @@ import './Login.css';
 const { Title, Text, Paragraph } = Typography;
 
 const Login = () => {
-  const { signInWithGoogle, loading, isAuthenticated } = useAuth();
+  const { signInWithGoogle, loading, isAuthenticated, needsProfileSetup } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-  // If already authenticated, redirect immediately to chat or prior page
+  // Redirect once authenticated based on whether this is a new signup vs returning login
   React.useEffect(() => {
     if (isAuthenticated) {
-      const redirectPath = location.state?.from?.pathname || '/chat';
-      navigate(redirectPath, { replace: true });
+      if (needsProfileSetup) {
+        navigate('/profile', { replace: true, state: { showCompleteProfileModal: true } });
+      } else {
+        const redirectPath = location.state?.from?.pathname || '/chat';
+        navigate(redirectPath, { replace: true });
+      }
     }
-  }, [isAuthenticated, navigate, location.state]);
+  }, [isAuthenticated, needsProfileSetup, navigate, location.state]);
 
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
@@ -28,10 +32,16 @@ const Login = () => {
         message.error('No credential received from Google.');
         return;
       }
-      await signInWithGoogle(credential);
-      message.success('Signed in successfully!');
-      const redirectPath = location.state?.from?.pathname || '/profile';
-      navigate(redirectPath, { replace: true });
+      const data = await signInWithGoogle(credential);
+      const isNewUser = Boolean(data?.isNewUser ?? data?.user?.isNewUser);
+      if (isNewUser) {
+        message.success('Account created! Please complete your profile.');
+        navigate('/profile', { replace: true, state: { showCompleteProfileModal: true } });
+      } else {
+        message.success('Signed in successfully!');
+        const redirectPath = location.state?.from?.pathname || '/chat';
+        navigate(redirectPath, { replace: true });
+      }
     } catch (error) {
       console.error('Google login error:', error);
       message.error(error.message || 'Google authentication failed. Please try again.');

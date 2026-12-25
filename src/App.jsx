@@ -31,7 +31,8 @@ const PageLoader = () => (
 );
 
 function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, needsProfileSetup } = useAuth();
+  const postAuthPath = needsProfileSetup ? "/profile" : "/chat";
 
   return (
     <div className="min-h-dvh flex flex-col">
@@ -40,8 +41,8 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={isAuthenticated ? <Navigate to="/chat" replace /> : <Login />} />
-          <Route path="/signup" element={isAuthenticated ? <Navigate to="/chat" replace /> : <Signup />} />
+          <Route path="/login" element={isAuthenticated ? <Navigate to={postAuthPath} replace /> : <Login />} />
+          <Route path="/signup" element={isAuthenticated ? <Navigate to={postAuthPath} replace /> : <Signup />} />
           <Route path="/resource" element={<Resource />} />
           <Route path="/about" element={<About2 />} />
 

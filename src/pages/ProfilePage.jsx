@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Modal, Button } from "antd";
 import { useAuth } from "../hooks/useAuth";
 import {
   fetchUserProfile,
@@ -57,9 +59,15 @@ function normaliseProfile(raw) {
 }
 
 const ProfilePage = () => {
-  const { user: authUser } = useAuth();
+  const { user: authUser, needsProfileSetup, clearProfileSetup } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const nameInputRef = useRef(null);
   const [user, setUser] = useState(EMPTY_PROFILE);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(
+    () => Boolean(needsProfileSetup || location.state?.showCompleteProfileModal)
+  );
 
   // State for edit mode — new users start in edit mode automatically
   const [isEditing, setIsEditing] = useState(false);
@@ -222,11 +230,13 @@ const ProfilePage = () => {
       setEditedUser(saved);
       setIsEditing(false);
       setIsNewUser(false);
+      setShowCompleteModal(false);
+      clearProfileSetup();
       setSelectedPictureFile(null);
       setSaveSuccess(true);
 
-      // Clear success message after 3 seconds
-      setTimeout(() => setSaveSuccess(false), 3000);
+      // Clear success message after 5 seconds
+      setTimeout(() => setSaveSuccess(false), 5000);
     } catch (error) {
       console.error("Error saving profile:", error);
       setSaveError(error.message);
@@ -253,8 +263,10 @@ const ProfilePage = () => {
           setUser(normalised);
           setEditedUser(normalised);
           setIsNewUser(false);
+          setShowCompleteModal(false);
+          clearProfileSetup();
         } else {
-          // New user (404 / no profile saved yet) — open edit mode immediately
+          // New user (404 / no profile saved yet) — open edit mode + complete profile modal
           const initialNewProfile = {
             ...EMPTY_PROFILE,
             name: authUser?.name || "",
@@ -265,6 +277,7 @@ const ProfilePage = () => {
           setEditedUser(initialNewProfile);
           setIsNewUser(true);
           setIsEditing(true);
+          setShowCompleteModal(true);
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
@@ -290,8 +303,49 @@ const ProfilePage = () => {
     return url;
   };
 
+  const handleStartCompletingProfile = () => {
+    setShowCompleteModal(false);
+    setIsEditing(true);
+    setTimeout(() => {
+      nameInputRef.current?.focus();
+    }, 50);
+  };
+
+  const handleSkipToChat = () => {
+    setShowCompleteModal(false);
+    clearProfileSetup();
+    navigate("/chat");
+  };
+
   return (
     <div className="max-w-6xl mx-auto p-4 bg-purple-50 min-h-screen">
+      <Modal
+        open={showCompleteModal}
+        title="Complete Your Profile"
+        onCancel={handleStartCompletingProfile}
+        centered
+        footer={[
+          <Button key="skip" onClick={handleSkipToChat}>
+            Skip for now
+          </Button>,
+          <Button
+            key="complete"
+            type="primary"
+            onClick={handleStartCompletingProfile}
+            style={{ backgroundColor: "#f64a8a", borderColor: "#f64a8a" }}
+          >
+            Complete Profile
+          </Button>,
+        ]}
+      >
+        <p className="text-gray-700 mb-2">
+          Welcome to Sentio! Take a moment to complete your wellness profile so our AI companion can tailor its tone, language, and support to your needs.
+        </p>
+        <p className="text-sm text-gray-500">
+          Adding your preferred language, stress patterns, and coping preferences helps make every conversation more personal and supportive.
+        </p>
+      </Modal>
+
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         {/* Header with mood indication */}
         <div className="p-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white relative">
@@ -330,9 +384,18 @@ const ProfilePage = () => {
         )}
 
         {saveSuccess && (
-          <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4">
-            <p className="font-medium">Success</p>
-            <p>Your profile has been updated successfully.</p>
+          <div className="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 flex items-center justify-between gap-4">
+            <div>
+              <p className="font-medium">Success</p>
+              <p>Your profile has been updated successfully.</p>
+            </div>
+            <Button
+              type="primary"
+              onClick={() => navigate("/chat")}
+              style={{ backgroundColor: "#f64a8a", borderColor: "#f64a8a" }}
+            >
+              Go to Chat
+            </Button>
           </div>
         )}
 
@@ -423,6 +486,7 @@ const ProfilePage = () => {
                 <div className="mt-4">
                   {isEditing ? (
                     <input
+                      ref={nameInputRef}
                       type="text"
                       name="name"
                       value={editedUser.name}

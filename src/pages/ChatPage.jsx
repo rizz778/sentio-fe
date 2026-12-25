@@ -15,11 +15,13 @@ import { formatText, createMessageObject } from "../utils/chatUtils";
 import { useChatSessions } from "../hooks/useChatSessions";
 import { useGeminiChat } from "../hooks/useGeminiChat";
 import { useDistressNotification } from "../hooks/useDistressNotification";
+import { useAuth } from "../hooks/useAuth";
 
 const { Sider, Content } = Layout;
 
 const ChatPage = () => {
   // ── Session & messages (Node backend) ────────────────────────────────────
+  const { user: authUser } = useAuth();
   const {
     chatSessions,
     activeSession,
@@ -415,6 +417,7 @@ const ChatPage = () => {
               ref={messagesContainerRef}
               style={{
                 flex: 1,
+                position: "relative",
                 overflowY: "auto",
                 marginBottom: isMobile ? "8px" : "12px",
                 padding: isMobile ? "10px 8px" : "16px",
@@ -424,6 +427,50 @@ const ChatPage = () => {
                 minHeight: 0,
               }}
             >
+              {/* Transparent empty-chat backdrop greeting; unmounts as soon as conversation starts */}
+              {!loading && messages.length === 0 && !isTyping && !currentResponse && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  style={{
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    padding: "24px",
+                    background: "transparent",
+                    pointerEvents: "none",
+                    userSelect: "none",
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: isMobile ? "20px" : "26px",
+                      fontWeight: 600,
+                      color: "rgba(158, 16, 104, 0.35)",
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {(userProfile?.name || authUser?.name || "").trim()
+                      ? `Hey ${(userProfile?.name || authUser?.name).trim()}, what do you want to share today?`
+                      : "Hey there, what do you want to share today?"}
+                  </p>
+                  <p
+                    style={{
+                      marginTop: "8px",
+                      marginBottom: 0,
+                      fontSize: isMobile ? "13.5px" : "15px",
+                      color: "rgba(120, 120, 120, 0.55)",
+                    }}
+                  >
+                    Type a message or start a voice call whenever you're ready.
+                  </p>
+                </motion.div>
+              )}
+
               {messages.map((msg, i) => (
                 <motion.div
                   key={msg.id || i}
