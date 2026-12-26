@@ -12,6 +12,7 @@ export const emotionColors = {
   sad: "#3b82f6",      // blue
   angry: "#ef4444",    // red
   fear: "#f97316",     // orange
+  anxious: "#eab308",  // amber/yellow
   surprise: "#a855f7", // purple
   disgust: "#84cc16",  // lime
   neutral: "#94a3b8",  // slate
@@ -53,6 +54,7 @@ export const calculateTrendDirection = (distressTrend) => {
  * @param {Array} distressTrend
  * @returns {number} Integer percentage change
  */
+
 export const calculateTrendPercentage = (distressTrend) => {
   if (!distressTrend || !Array.isArray(distressTrend) || distressTrend.length < 2) {
     return 0;

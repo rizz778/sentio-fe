@@ -365,12 +365,12 @@ export default function Dashboard() {
                     <div className="text-3xl font-bold mt-2 text-gray-800 capitalize">{data.dominantEmotion}</div>
                   </div>
                   <div className="h-12 w-12 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: `${emotionColors[data.dominantEmotion]}20` }}>
-                    <Heart className="h-6 w-6" style={{ color: emotionColors[data.dominantEmotion] }} />
+                    style={{ backgroundColor: `${emotionColors[data.dominantEmotion] || emotionColors.neutral}20` }}>
+                    <Heart className="h-6 w-6" style={{ color: emotionColors[data.dominantEmotion] || emotionColors.neutral }} />
                   </div>
                 </div>
                 <div className="absolute inset-x-0 bottom-0 h-1"
-                  style={{ backgroundColor: emotionColors[data.dominantEmotion] }}></div>
+                  style={{ backgroundColor: emotionColors[data.dominantEmotion] || emotionColors.neutral }}></div>
               </div>
             </div>
 
@@ -519,7 +519,7 @@ export default function Dashboard() {
                         {emotionPieData.map((entry, index) => (
                           <Cell
                             key={`cell-${index}`}
-                            fill={emotionColors[entry.name.toLowerCase()]}
+                            fill={emotionColors[entry.name.toLowerCase()] || emotionColors.neutral}
                             stroke="#fff"
                             strokeWidth={2}
                           />
@@ -583,28 +583,33 @@ export default function Dashboard() {
                   </h3>
                   <div className="space-y-4">
                     {Object.entries(data.emotionCounts)
+                      .filter(([em]) => em !== 'unknown')
                       .sort((a, b) => b[1] - a[1])
                       .slice(0, 4)
-                      .map(([emotion, count]) => (
-                        <div key={emotion} className="flex items-center">
-                          <div className="w-3 h-3 rounded-full mr-3" style={{ backgroundColor: emotionColors[emotion] }}></div>
-                          <div className="flex-1">
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="font-medium text-gray-700 capitalize">{emotion}</span>
-                              <span className="text-gray-500 text-sm">{count} instances</span>
-                            </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div
-                                className="h-2 rounded-full"
-                                style={{
-                                  width: `${(count / Math.max(...Object.values(data.emotionCounts))) * 100}%`,
-                                  backgroundColor: emotionColors[emotion]
-                                }}
-                              ></div>
+                      .map(([emotion, count]) => {
+                        const maxCount = Math.max(1, ...Object.entries(data.emotionCounts).filter(([em]) => em !== 'unknown').map(([, c]) => c));
+                        const color = emotionColors[emotion] || emotionColors.neutral;
+                        return (
+                          <div key={emotion} className="flex items-center">
+                            <div className="w-3 h-3 rounded-full mr-3" style={{ backgroundColor: color }}></div>
+                            <div className="flex-1">
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="font-medium text-gray-700 capitalize">{emotion}</span>
+                                <span className="text-gray-500 text-sm">{count} instances</span>
+                              </div>
+                              <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div
+                                  className="h-2 rounded-full"
+                                  style={{
+                                    width: `${(count / maxCount) * 100}%`,
+                                    backgroundColor: color
+                                  }}
+                                ></div>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     }
                   </div>
                 </div>
